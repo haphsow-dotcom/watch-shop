@@ -1,0 +1,23 @@
+name: build-site
+on:
+  push:
+    paths: ['build.py', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install "rembg[cpu]" opencv-python-headless pillow numpy
+      - run: python build.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add *.webp
+          git commit -m "Build watch images" || echo "nothing to commit"
+          git push
